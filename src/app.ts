@@ -1,0 +1,32 @@
+import express, { type Application } from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+
+import { env } from "./config/env";
+import { healthRouter } from "./modules/health/health.routes";
+
+export function createApp(): Application {
+  const app = express();
+
+  app.set("trust proxy", 1);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: [env.FRONTEND_URL],
+      credentials: true,
+      exposedHeaders: ["set-auth-token", "set-auth-jwt"],
+    }),
+  );
+  app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
+  app.use(express.json({ limit: "2mb" }));
+  app.use(express.urlencoded({ extended: true }));
+
+  app.use("/api/health", healthRouter);
+
+  app.use((_req, res) => {
+    res.status(404).json({ success: false, message: "Route not found" });
+  });
+
+  return app;
+}
