@@ -9,9 +9,11 @@ import { auth } from "./lib/auth";
 import { errorHandler } from "./middlewares/error.middleware";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { contentRouter } from "./modules/content/content.routes";
 import { donationRouter } from "./modules/donations/donation.routes";
 import { healthRouter } from "./modules/health/health.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
+import { uploadRouter } from "./modules/upload/upload.routes";
 
 export function createApp(): Application {
   const app = express();
@@ -37,6 +39,8 @@ export function createApp(): Application {
   app.use("/api/donation-requests", donationRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/stats", statsRouter);
+  app.use("/api/upload", uploadRouter);
+  app.use("/api", contentRouter);
   app.use("/api", authRouter);
 
   app.use((_req, res) => {
