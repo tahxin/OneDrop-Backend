@@ -2,8 +2,12 @@ import express, { type Application } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import { toNodeHandler } from "better-auth/node";
 
 import { env } from "./config/env";
+import { auth } from "./lib/auth";
+import { errorHandler } from "./middlewares/error.middleware";
+import { authRouter } from "./modules/auth/auth.routes";
 import { healthRouter } from "./modules/health/health.routes";
 
 export function createApp(): Application {
@@ -19,14 +23,20 @@ export function createApp(): Application {
     }),
   );
   app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
+
+  // BetterAuth must receive the raw request before express.json().
+  app.use("/api/auth", toNodeHandler(auth.handler));
+
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
 
   app.use("/api/health", healthRouter);
+  app.use("/api", authRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ success: false, message: "Route not found" });
   });
+  app.use(errorHandler);
 
   return app;
 }
