@@ -14,6 +14,12 @@ const validateSchema = z.object({
   val_id: z.string().optional(),
 });
 
+const ipnSchema = z.object({
+  tran_id: z.string().min(1),
+  val_id: z.string().optional(),
+  status: z.string().optional(),
+});
+
 function toDTO(doc: FundDoc) {
   return {
     id: doc._id.toString(),
@@ -108,6 +114,42 @@ fundsRouter.post("/init", requireAuth, async (req, res) => {
   return res.status(200).json({
     success: true,
     data: { url: payload.GatewayPageURL, transactionId: tranId, mocked: false },
+  });
+});
+
+fundsRouter.post("/ipn", async (req, res) => {
+  const parsed = ipnSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, message: "Invalid IPN payload" });
+  }
+
+  const hasKeys = Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD);
+  const failedStatus = ["FAILED", "CANCELED", "CANCELLED"].includes(
+    (parsed.data.status ?? "").toUpperCase(),
+  );
+  let valid = !hasKeys && !failedStatus;
+
+  if (hasKeys && parsed.data.val_id) {
+    const base = env.SSLCOMMERZ_IS_SANDBOX
+      ? "https://sandbox.shop.upay.com.bd"
+      : "https://securepay.sslcommerz.com";
+    const url = `${base}/validator/api/validationserverAPI.php?val_id=${encodeURIComponent(parsed.data.val_id)}&store_id=${env.SSLCOMMERZ_STORE_ID}&store_passwd=${env.SSLCOMMERZ_STORE_PASSWORD}&format=json`;
+    const response = await fetch(url);
+    const payload = (await response.json()) as { status?: string };
+    valid = payload.status === "VALID" || payload.status === "VALIDATED";
+  }
+
+  const result = await funds().findOneAndUpdate(
+    { transactionId: parsed.data.tran_id },
+    { $set: { paymentStatus: valid ? "success" : "failed" } },
+    { returnDocument: "after" },
+  );
+  const doc = (result as { value?: FundDoc | null })?.value ?? result;
+  if (!doc) return res.status(404).json({ success: false, message: "Transaction not found" });
+
+  return res.status(200).json({
+    success: true,
+    data: { transactionId: doc.transactionId, paymentStatus: doc.paymentStatus },
   });
 });
 
