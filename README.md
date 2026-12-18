@@ -1,19 +1,25 @@
-# LifeLink Bangladesh — Backend
+# OneDrop — API
+
+> **Assignment-10_CAT_0002 · Express + TypeScript backend**
+
+> [!WARNING]
+> The API is deployed on Vercel, but **Vercel environment variables are not configured yet**. Add
+> every variable from `.env.example`, redeploy and verify `/api/health`. See
+> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 
-`Assignment-10_CAT_0002` · Express + TypeScript API for the LifeLink blood donation platform.
+**OneDrop** — the Express/BetterAuth API for the OneDrop blood donation platform.
 
 ## Purpose
 
 This service provides authentication, donation-request workflow, user roles, site content, contact
-messages, ImageBB avatar proxying, SSLCommerz funding and a hybrid medical chatbot for the LifeLink
-frontend.
+messages, ImageBB avatar proxying, SSLCommerz funding and a hybrid medical chatbot for the client.
 
-- **Live API:** `https://<backend-project>.vercel.app`
-- **Live app:** `https://lifelink-bd.vercel.app` (replace after final deployment)
-- **Client repository:** `https://github.com/<your-username>/Assignment-10_CAT_0002-frontend`
-- **Server repository:** `https://github.com/<your-username>/Assignment-10_CAT_0002-backend`
+- **Live app:** <https://onedrop-hazel.vercel.app/>
+- **Live API:** deployed on Vercel; confirm the project domain and use it in the client env
+- **Client repository:** <https://github.com/tahxin/OneDrop>
+- **Server repository:** <https://github.com/tahxin/OneDrop-Backend>
 
 ## Key features
 
@@ -28,10 +34,10 @@ frontend.
 
 ## Admin credentials
 
-Set these values in `.env` and run the seed script. Example:
+Set these values in `.env` and run the seed script. Development example:
 
 ```env
-ADMIN_EMAIL=admin@lifelink.test
+ADMIN_EMAIL=admin@onedrop.test
 ADMIN_PASSWORD=Admin@12345
 ```
 
@@ -39,7 +45,7 @@ ADMIN_PASSWORD=Admin@12345
 npm.cmd run seed:admin
 ```
 
-Never commit the real `.env` file.
+Never commit the real `.env` file or production credentials.
 
 ## Setup
 
@@ -50,7 +56,7 @@ Copy-Item .env.example .env
 npm.cmd run dev
 ```
 
-Health check: `http://localhost:5000/api/health`.
+Health check: <http://localhost:5000/api/health>.
 
 ## Scripts
 
@@ -75,3 +81,11 @@ only. `BETTER_AUTH_URL` must be the deployed API URL and `FRONTEND_URL` the depl
 `api/index.ts` and `vercel.json` expose the Express app as a serverless function. Add all variables
 from `.env.example` to the Vercel project, then verify `/api/health` and browser requests from the
 deployed frontend.
+
+## Related documentation
+
+- [API implementation plan](./PLAN.md)
+- [API agent rules](./AGENTS.md)
+- [Vercel environment checklist](./VERCEL_ENV_TODO.md)
+- [Client README](../frontend/README.md)
+- [Workspace overview](../README.md)
