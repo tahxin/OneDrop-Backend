@@ -92,9 +92,13 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 ## 10. Deployment completion (pending)
 
-- [ ] Add all environment variables to the backend Vercel project.
-- [ ] Redeploy the backend and verify `/api/health`.
+- [ ] Add all environment variables to the backend Vercel project for
+      <https://onedrop-backend.vercel.app/>.
+- [ ] Redeploy the backend and verify `GET /api/health`.
 - [ ] Seed the admin against the same MongoDB Atlas database.
+- [ ] Personally verify MongoDB Atlas: correct URI/database, network/user access, collections,
+      seeded admin, and live read/write activity.
 - [ ] Verify authentication, role guards and all flows from the deployed client.
 - [ ] Confirm there are no CORS, 404 or 504 errors.
 - [ ] Push final commits to <https://github.com/tahxin/OneDrop-Backend> after the environment is ready.
+- [ ] Delete `Assignment-10_CAT_0002.md` only if the user explicitly gives permission.

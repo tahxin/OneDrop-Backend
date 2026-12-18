@@ -17,7 +17,7 @@ This service provides authentication, donation-request workflow, user roles, sit
 messages, ImageBB avatar proxying, SSLCommerz funding and a hybrid medical chatbot for the client.
 
 - **Live app:** <https://onedrop-hazel.vercel.app/>
-- **Live API:** deployed on Vercel; confirm the project domain and use it in the client env
+- **Live API:** <https://onedrop-backend.vercel.app/>
 - **Client repository:** <https://github.com/tahxin/OneDrop>
 - **Server repository:** <https://github.com/tahxin/OneDrop-Backend>
 
@@ -46,6 +46,10 @@ npm.cmd run seed:admin
 ```
 
 Never commit the real `.env` file or production credentials.
+
+**Personal reminder:** after Vercel env vars are configured, you must personally verify MongoDB
+Atlas (correct URI/database, Atlas network/user access, collections, seeded admin and live reads/
+writes). Do not mark deployment complete until that manual check is done.
 
 ## Setup
 
@@ -89,3 +93,6 @@ deployed frontend.
 - [Vercel environment checklist](./VERCEL_ENV_TODO.md)
 - [Client README](../frontend/README.md)
 - [Workspace overview](../README.md)
+
+The assignment brief is retained intentionally in `Assignment-10_CAT_0002.md`. It may be deleted
+only with your explicit permission after the project is finished.

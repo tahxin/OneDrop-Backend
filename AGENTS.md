@@ -20,5 +20,7 @@
 - Read `../AGENTS.md` for workspace-wide rules and `PLAN.md` for the implementation sequence.
 - The Vercel environment variables are still pending. Keep `VERCEL_ENV_TODO.md` and the warning in
   `README.md` until the deployed API passes the production checklist.
+- The project owner must personally verify MongoDB Atlas after env setup; keep that reminder visible.
+- Never delete `Assignment-10_CAT_0002.md` without the user's explicit permission.
 - Do not change the wording or requirements in `Assignment-10_CAT_0002.md`; formatting-only edits
   are allowed.
