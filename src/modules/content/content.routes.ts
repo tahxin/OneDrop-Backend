@@ -14,16 +14,16 @@ export const contentRouter = Router();
 
 const defaults: Record<string, string | string[]> = {
   heroTitle: "Give blood. Give hope.",
-  heroSubtitle: "LifeLink connects voluntary donors with people who need blood across Bangladesh.",
+  heroSubtitle: "OneDrop connects voluntary donors with people who need blood across Bangladesh.",
   featuredItems: [
     "Verified donors near you",
     "Fast emergency requests",
     "Simple donation tracking",
   ],
   contactPhone: "+880 1700 000000",
-  contactEmail: "hello@lifelink.example",
+  contactEmail: "hello@onedrop.example",
   aboutText:
-    "LifeLink Bangladesh is a community-powered platform making blood donation simpler, safer and more connected.",
+    "OneDrop is a community-powered platform making blood donation simpler, safer and more connected.",
 };
 
 const contactSchema = z.object({

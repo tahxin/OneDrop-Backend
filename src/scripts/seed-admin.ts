@@ -14,7 +14,7 @@ async function main() {
   if (!existing) {
     const result = await auth.api.signUpEmail({
       body: {
-        name: "LifeLink Admin",
+        name: "OneDrop Admin",
         email: env.ADMIN_EMAIL,
         password: env.ADMIN_PASSWORD,
         bloodGroup: "O+",
