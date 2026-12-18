@@ -28,6 +28,7 @@ export const env = {
   SSLCOMMERZ_STORE_PASSWORD: process.env.SSLCOMMERZ_STORE_PASSWORD ?? "",
   SSLCOMMERZ_IS_SANDBOX: process.env.SSLCOMMERZ_IS_SANDBOX !== "false",
   LLM_API_KEY: process.env.LLM_API_KEY ?? "",
+  LLM_MODEL: process.env.LLM_MODEL ?? "gpt-4o-mini",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
 };

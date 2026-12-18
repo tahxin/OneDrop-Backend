@@ -9,8 +9,10 @@ import { auth } from "./lib/auth";
 import { errorHandler } from "./middlewares/error.middleware";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { chatRouter } from "./modules/chat/chat.routes";
 import { contentRouter } from "./modules/content/content.routes";
 import { donationRouter } from "./modules/donations/donation.routes";
+import { fundsRouter } from "./modules/funds/funds.routes";
 import { healthRouter } from "./modules/health/health.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
 import { uploadRouter } from "./modules/upload/upload.routes";
@@ -36,6 +38,8 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true }));
 
   app.use("/api/health", healthRouter);
+  app.use("/api/chat", chatRouter);
+  app.use("/api/funds", fundsRouter);
   app.use("/api/donation-requests", donationRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/stats", statsRouter);
