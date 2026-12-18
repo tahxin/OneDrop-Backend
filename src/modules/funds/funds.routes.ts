@@ -31,7 +31,7 @@ function toDTO(doc: FundDoc) {
   };
 }
 
-fundsRouter.get("/", requireAuth, async (_req, res) => {
+fundsRouter.get("/", async (_req, res) => {
   const docs = await funds().find({}).sort({ date: -1 }).toArray();
   return res.status(200).json({ success: true, data: docs.map(toDTO) });
 });
