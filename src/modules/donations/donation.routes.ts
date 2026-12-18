@@ -5,11 +5,13 @@ import {
   canEditOrDelete,
   canUpdateStatus,
   createRequest,
+  applyLocationFilter,
   createRequestSchema,
   deleteRequest,
   donationStatuses,
   findById,
   listQuerySchema,
+  publicQuerySchema,
   listRequests,
   setStatus,
   statusSchema,
@@ -30,8 +32,12 @@ function notFound(res: Response) {
 }
 
 donationRouter.get("/public", async (req, res) => {
-  const result = await listRequests({ status: "pending" }, 1, 50);
-  res.status(200).json({
+  const parsed = publicQuerySchema.safeParse(req.query);
+  if (!parsed.success) return badRequest(res, "Invalid search parameters");
+
+  const filter = applyLocationFilter({ status: "pending" }, parsed.data);
+  const result = await listRequests(filter, 1, parsed.data.limit);
+  return res.status(200).json({
     success: true,
     data: result.items.map(toPublicFromDTO),
   });
@@ -55,7 +61,18 @@ donationRouter.get("/mine", requireAuth, async (req, res) => {
   const parsed = listQuerySchema.safeParse(req.query);
   if (!parsed.success) return badRequest(res, "Invalid query parameters");
 
-  const filter: Record<string, unknown> = { requesterId: req.user!.id };
+  const filter = applyLocationFilter({ requesterId: req.user!.id }, parsed.data);
+  if (parsed.data.status) filter.status = parsed.data.status;
+
+  const result = await listRequests(filter, parsed.data.page, parsed.data.limit);
+  return res.status(200).json({ success: true, ...result });
+});
+
+donationRouter.get("/donated-by-me", requireAuth, async (req, res) => {
+  const parsed = listQuerySchema.safeParse(req.query);
+  if (!parsed.success) return badRequest(res, "Invalid query parameters");
+
+  const filter = applyLocationFilter({ donorId: req.user!.id }, parsed.data);
   if (parsed.data.status) filter.status = parsed.data.status;
 
   const result = await listRequests(filter, parsed.data.page, parsed.data.limit);
@@ -70,7 +87,7 @@ donationRouter.get(
     const parsed = listQuerySchema.safeParse(req.query);
     if (!parsed.success) return badRequest(res, "Invalid query parameters");
 
-    const filter: Record<string, unknown> = {};
+    const filter = applyLocationFilter({}, parsed.data);
     if (parsed.data.status) filter.status = parsed.data.status;
 
     const result = await listRequests(filter, parsed.data.page, parsed.data.limit);

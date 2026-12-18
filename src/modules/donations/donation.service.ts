@@ -28,9 +28,30 @@ export const statusSchema = z.object({
 
 export const listQuerySchema = z.object({
   status: z.enum(donationStatuses).optional(),
+  district: z.string().min(1).optional(),
+  upazila: z.string().min(1).optional(),
+  bloodGroup: z.enum(bloodGroups).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(10),
 });
+
+export const publicQuerySchema = z.object({
+  district: z.string().min(1).optional(),
+  upazila: z.string().min(1).optional(),
+  bloodGroup: z.enum(bloodGroups).optional(),
+  limit: z.coerce.number().int().positive().max(50).default(50),
+});
+
+export function applyLocationFilter(
+  filter: Record<string, unknown>,
+  query: { district?: string; upazila?: string; bloodGroup?: string },
+): Record<string, unknown> {
+  const result = { ...filter };
+  if (query.district) result.recipientDistrict = query.district;
+  if (query.upazila) result.recipientUpazila = query.upazila;
+  if (query.bloodGroup) result.bloodGroup = query.bloodGroup;
+  return result;
+}
 
 export function toDTO(doc: DonationRequestDoc): DonationRequestDTO {
   return {
