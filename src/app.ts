@@ -8,6 +8,7 @@ import { env } from "./config/env";
 import { auth } from "./lib/auth";
 import { errorHandler } from "./middlewares/error.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
+import { donationRouter } from "./modules/donations/donation.routes";
 import { healthRouter } from "./modules/health/health.routes";
 
 export function createApp(): Application {
@@ -31,6 +32,7 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true }));
 
   app.use("/api/health", healthRouter);
+  app.use("/api/donation-requests", donationRouter);
   app.use("/api", authRouter);
 
   app.use((_req, res) => {
