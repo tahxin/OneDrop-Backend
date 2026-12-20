@@ -92,8 +92,9 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 ## 10. Deployment completion (pending)
 
-- [ ] Add all environment variables to the backend Vercel project for
-      <https://onedrop-backend.vercel.app/>.
+- [~] Add environment variables to the backend Vercel project for
+      <https://onedrop-backend.vercel.app/>. Done except `SSLCOMMERZ_STORE_ID` and
+      `SSLCOMMERZ_STORE_PASSWORD`.
 - [ ] Redeploy the backend and verify `GET /api/health`.
 - [ ] Seed the admin against the same MongoDB Atlas database.
 - [ ] Personally verify MongoDB Atlas: correct URI/database, network/user access, collections,

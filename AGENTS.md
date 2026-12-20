@@ -18,8 +18,9 @@
 - Add chatbot replies with the healthcare-professional disclaimer unchanged.
 - Vitest must only discover `src/**/*.test.ts`; compiled `dist/**` output is excluded.
 - Read `../AGENTS.md` for workspace-wide rules and `PLAN.md` for the implementation sequence.
-- The Vercel environment variables are still pending. Keep `VERCEL_ENV_TODO.md` and the warning in
-  `README.md` until the deployed API passes the production checklist.
+- Vercel env vars are configured except `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`.
+  Keep `VERCEL_ENV_TODO.md` and the README warning updated until those are added (if needed),
+  MongoDB is personally verified, and production checks pass.
 - The project owner must personally verify MongoDB Atlas after env setup; keep that reminder visible.
 - Never delete `Assignment-10_CAT_0002.md` without the user's explicit permission.
 - Do not change the wording or requirements in `Assignment-10_CAT_0002.md`; formatting-only edits

@@ -1,24 +1,31 @@
 # Vercel environment setup — API
 
-The API repository is <https://github.com/tahxin/OneDrop-Backend>. It is deployed on Vercel, but its
-environment variables have **not** been added yet.
+The API repository is <https://github.com/tahxin/OneDrop-Backend>. It is deployed on Vercel.
 
-Add every variable from `.env.example` in the backend Vercel project:
+Vercel env vars are configured, **except**:
+
+- `SSLCOMMERZ_STORE_ID` — still missing
+- `SSLCOMMERZ_STORE_PASSWORD` — still missing
+
+Configured/expected values:
 
 ```env
-MONGODB_URI=
-BETTER_AUTH_SECRET=
+MONGODB_URI=<configured in Vercel>
+BETTER_AUTH_SECRET=<configured in Vercel>
 BETTER_AUTH_URL=https://onedrop-backend.vercel.app
 FRONTEND_URL=https://onedrop-hazel.vercel.app
-IMAGEBB_API_KEY=
+IMAGEBB_API_KEY=<configured in Vercel>
 SSLCOMMERZ_STORE_ID=
 SSLCOMMERZ_STORE_PASSWORD=
 SSLCOMMERZ_IS_SANDBOX=true
-LLM_API_KEY=
+LLM_API_KEY=<configured in Vercel, if used>
 LLM_MODEL=gpt-4o-mini
-ADMIN_EMAIL=
-ADMIN_PASSWORD=
+ADMIN_EMAIL=<configured in Vercel>
+ADMIN_PASSWORD=<configured in Vercel>
 ```
+
+Until the SSLCommerz store credentials are added, the funding flow should use the sandbox/mock
+fallback.
 
 Then redeploy and verify:
 

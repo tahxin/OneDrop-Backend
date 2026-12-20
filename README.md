@@ -3,8 +3,9 @@
 > **Assignment-10_CAT_0002 · Express + TypeScript backend**
 
 > [!WARNING]
-> The API is deployed on Vercel, but **Vercel environment variables are not configured yet**. Add
-> every variable from `.env.example`, redeploy and verify `/api/health`. See
+> The API is deployed on Vercel and env vars are configured, **except** `SSLCOMMERZ_STORE_ID` and
+> `SSLCOMMERZ_STORE_PASSWORD` (funding uses sandbox/mock fallback until added). **You must still
+> personally verify MongoDB Atlas** and complete production checks. See
 > [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
