@@ -7,6 +7,7 @@ import { db, mongoClient } from "../config/mongo";
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: [env.FRONTEND_URL],
   secret: env.BETTER_AUTH_SECRET || "dev-only-secret-change-me",
   database: mongodbAdapter(db, { client: mongoClient }),
   advanced: {
