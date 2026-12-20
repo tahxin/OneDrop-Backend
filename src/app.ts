@@ -12,6 +12,7 @@ import { authRouter } from "./modules/auth/auth.routes";
 import { chatRouter } from "./modules/chat/chat.routes";
 import { contentRouter } from "./modules/content/content.routes";
 import { donationRouter } from "./modules/donations/donation.routes";
+import { donorsRouter } from "./modules/donors/donors.routes";
 import { fundsRouter } from "./modules/funds/funds.routes";
 import { healthRouter } from "./modules/health/health.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
@@ -40,6 +41,7 @@ export function createApp(): Application {
   app.use("/api/health", healthRouter);
   app.use("/api/chat", chatRouter);
   app.use("/api/funds", fundsRouter);
+  app.use("/api/donors", donorsRouter);
   app.use("/api/donation-requests", donationRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/stats", statsRouter);
