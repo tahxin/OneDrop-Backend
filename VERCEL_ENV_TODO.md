@@ -11,6 +11,7 @@ Configured/expected values:
 
 ```env
 MONGODB_URI=<configured in Vercel>
+MONGODB_DB_NAME=onedrop
 BETTER_AUTH_SECRET=<configured in Vercel>
 BETTER_AUTH_URL=https://onedrop-backend.vercel.app
 FRONTEND_URL=https://onedrop-hazel.vercel.app
@@ -40,7 +41,7 @@ Then redeploy and verify:
 
 Do this yourself after deployment:
 
-- [ ] Confirm `MONGODB_URI` points to the intended MongoDB Atlas cluster/database.
+- [ ] Confirm `MONGODB_URI` points to the intended MongoDB Atlas cluster and `MONGODB_DB_NAME` is `onedrop` (or your chosen name).
 - [ ] Confirm the Atlas DB user and network/IP access rules allow the Vercel deployment to connect.
 - [ ] Confirm collections/data are being created (users, sessions, donation requests, funds,
       contact messages, site content).
