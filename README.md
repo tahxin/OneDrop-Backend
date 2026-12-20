@@ -15,7 +15,7 @@
 ## Purpose
 
 This service provides authentication, donation-request workflow, user roles, site content, contact
-messages, ImageBB avatar proxying, SSLCommerz funding and a hybrid medical chatbot for the client.
+messages, ImageBB avatar proxying, Stripe/SSLCommerz funding and a hybrid medical chatbot for the client.
 
 - **Live app:** <https://onedrop-hazel.vercel.app/>
 - **Live API:** <https://onedrop-backend.vercel.app/>
@@ -30,7 +30,7 @@ messages, ImageBB avatar proxying, SSLCommerz funding and a hybrid medical chatb
   hides requester contact details.
 - Admin dashboard statistics, request charts, user role/status management, contact inbox and
   editable site content.
-- ImageBB avatar upload proxy, SSLCommerz payment initiation/IPN/validation with sandbox fallback.
+- ImageBB avatar upload proxy, Stripe Checkout (recommended) and SSLCommerz payment initiation/validation with safe mock fallback.
 - Curated chatbot knowledge base with optional LLM proxy and a mandatory medical disclaimer.
 
 ## Admin credentials
