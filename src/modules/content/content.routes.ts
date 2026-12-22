@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { z } from "zod";
 
 import { contacts, siteContents, type ContactDoc } from "../../config/collections";
+import { createRateLimit } from "../../middlewares/rate-limit.middleware";
 import { requireAuth, requireRole } from "../auth/auth.middleware";
 
 export const contentRouter = Router();
@@ -31,6 +32,12 @@ const contentSchema = z.object({
   value: z.union([z.string(), z.array(z.string())]),
 });
 
+const contactRateLimit = createRateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many messages. Please try again later.",
+});
+
 const listQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(50).default(20),
@@ -47,7 +54,7 @@ function toContactDTO(doc: ContactDoc) {
   };
 }
 
-contentRouter.post("/contact", async (req, res) => {
+contentRouter.post("/contact", contactRateLimit, async (req, res) => {
   const parsed = contactSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({

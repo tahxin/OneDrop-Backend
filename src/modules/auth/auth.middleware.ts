@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors as joseErrors, jwtVerify } from "jose";
 
 import { env } from "../../config/env";
 import { userIdFilter, users } from "../../config/collections";
@@ -30,10 +30,18 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return unauthorized(res);
     }
 
-    const { payload } = await jwtVerify<TokenPayload>(token, JWKS, {
-      issuer: env.BETTER_AUTH_URL,
-      audience: env.BETTER_AUTH_URL,
-    });
+    let payload: TokenPayload;
+    try {
+      ({ payload } = await jwtVerify<TokenPayload>(token, JWKS, {
+        issuer: env.BETTER_AUTH_URL,
+        audience: env.BETTER_AUTH_URL,
+      }));
+    } catch (error) {
+      if (error instanceof joseErrors.JOSEError) {
+        return unauthorized(res, "Invalid or expired token");
+      }
+      throw error;
+    }
 
     const userId = payload.sub ?? payload.id;
     if (!userId) {
@@ -67,7 +75,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     req.user = user;
     return next();
   } catch (error) {
-    return unauthorized(res, "Invalid or expired token");
+    return next(error);
   }
 }
 

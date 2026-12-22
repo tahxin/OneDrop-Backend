@@ -7,6 +7,7 @@ import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env";
 import { auth } from "./lib/auth";
 import { errorHandler } from "./middlewares/error.middleware";
+import { createRateLimit } from "./middlewares/rate-limit.middleware";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { chatRouter } from "./modules/chat/chat.routes";
@@ -33,19 +34,51 @@ export function createApp(): Application {
   app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
 
   // BetterAuth must receive the raw request before express.json().
-  app.use("/api/auth", toNodeHandler(auth.handler));
+  app.use(
+    "/api/auth",
+    createRateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 60,
+      message: "Too many authentication attempts. Please try again later.",
+    }),
+    toNodeHandler(auth.handler),
+  );
 
   app.use(express.json({ limit: "4mb" }));
   app.use(express.urlencoded({ extended: true }));
 
   app.use("/api/health", healthRouter);
-  app.use("/api/chat", chatRouter);
+  app.use(
+    "/api/chat",
+    createRateLimit({
+      windowMs: 10 * 60 * 1000,
+      max: 20,
+      message: "Too many chat requests. Please wait a moment and try again.",
+    }),
+    chatRouter,
+  );
   app.use("/api/funds", fundsRouter);
-  app.use("/api/donors", donorsRouter);
+  app.use(
+    "/api/donors",
+    createRateLimit({
+      windowMs: 5 * 60 * 1000,
+      max: 60,
+      message: "Too many search requests. Please slow down.",
+    }),
+    donorsRouter,
+  );
   app.use("/api/donation-requests", donationRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/stats", statsRouter);
-  app.use("/api/upload", uploadRouter);
+  app.use(
+    "/api/upload",
+    createRateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 20,
+      message: "Too many uploads. Please try again later.",
+    }),
+    uploadRouter,
+  );
   app.use("/api", contentRouter);
   app.use("/api", authRouter);
 
