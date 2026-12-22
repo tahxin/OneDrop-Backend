@@ -1,4 +1,4 @@
-import { auth } from "../lib/auth";
+import { getAuth } from "../lib/auth";
 import { users } from "../config/collections";
 import { connectMongo, mongoClient } from "../config/mongo";
 import { env } from "../config/env";
@@ -12,6 +12,7 @@ async function main() {
 
   const existing = await users().findOne({ email: env.ADMIN_EMAIL });
   if (!existing) {
+    const auth = await getAuth();
     const result = await auth.api.signUpEmail({
       body: {
         name: "OneDrop Admin",

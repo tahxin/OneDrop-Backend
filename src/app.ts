@@ -4,7 +4,6 @@ import helmet from "helmet";
 import morgan from "morgan";
 
 import { env } from "./config/env";
-import { auth } from "./lib/auth";
 import { errorHandler } from "./middlewares/error.middleware";
 import { createRateLimit } from "./middlewares/rate-limit.middleware";
 import { adminRouter } from "./modules/admin/admin.routes";
@@ -34,15 +33,24 @@ export function createApp(): Application {
 
   // BetterAuth must receive the raw request before express.json().
   // Use dynamic import so CJS builds on Vercel can load BetterAuth's ESM node entry.
-  let authHandlerPromise: Promise<(req: express.Request, res: express.Response) => Promise<void> | void> | null = null;
+  let authHandlerPromise: Promise<
+    (req: express.Request, res: express.Response) => Promise<void> | void
+  > | null = null;
   const getAuthHandler = async () => {
     if (!authHandlerPromise) {
-      authHandlerPromise = import("better-auth/node").then(({ toNodeHandler }) => {
-        const handler = toNodeHandler(auth.handler) as unknown as (
+      authHandlerPromise = (async () => {
+        const [{ toNodeHandler }, { getAuth }] = await Promise.all([
+          import("better-auth/node"),
+          import("./lib/auth.js"),
+        ]);
+        const auth = await getAuth();
+        return toNodeHandler(auth.handler) as unknown as (
           req: express.Request,
           res: express.Response,
         ) => Promise<void> | void;
-        return handler;
+      })().catch((error: unknown) => {
+        authHandlerPromise = null;
+        throw error;
       });
     }
     return authHandlerPromise;

@@ -1,11 +1,36 @@
 import type { NextFunction, Request, Response } from "express";
-import { createRemoteJWKSet, errors as joseErrors, jwtVerify } from "jose";
 
 import { env } from "../../config/env";
 import { userIdFilter, users } from "../../config/collections";
 import type { AuthUser, Role } from "./auth.types";
 
-const JWKS = createRemoteJWKSet(new URL(`${env.BETTER_AUTH_URL}/api/auth/jwks`));
+type JoseModule = typeof import("jose");
+
+let josePromise: Promise<JoseModule> | null = null;
+function getJose() {
+  if (!josePromise) {
+    josePromise = import("jose").catch((error: unknown) => {
+      josePromise = null;
+      throw error;
+    });
+  }
+  return josePromise;
+}
+
+let jwksPromise: Promise<ReturnType<JoseModule["createRemoteJWKSet"]>> | null = null;
+function getJwks() {
+  if (!jwksPromise) {
+    jwksPromise = getJose()
+      .then(({ createRemoteJWKSet }) =>
+        createRemoteJWKSet(new URL(`${env.BETTER_AUTH_URL}/api/auth/jwks`)),
+      )
+      .catch((error: unknown) => {
+        jwksPromise = null;
+        throw error;
+      });
+  }
+  return jwksPromise;
+}
 
 type TokenPayload = {
   sub?: string;
@@ -30,6 +55,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return unauthorized(res);
     }
 
+    const [{ jwtVerify, errors: joseErrors }, JWKS] = await Promise.all([getJose(), getJwks()]);
     let payload: TokenPayload;
     try {
       ({ payload } = await jwtVerify<TokenPayload>(token, JWKS, {
