@@ -2,7 +2,6 @@ import express, { type Application } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import { toNodeHandler } from "better-auth/node";
 
 import { env } from "./config/env";
 import { auth } from "./lib/auth";
@@ -34,6 +33,21 @@ export function createApp(): Application {
   app.use(morgan(env.NODE_ENV === "production" ? "combined" : "dev"));
 
   // BetterAuth must receive the raw request before express.json().
+  // Use dynamic import so CJS builds on Vercel can load BetterAuth's ESM node entry.
+  let authHandlerPromise: Promise<(req: express.Request, res: express.Response) => Promise<void> | void> | null = null;
+  const getAuthHandler = async () => {
+    if (!authHandlerPromise) {
+      authHandlerPromise = import("better-auth/node").then(({ toNodeHandler }) => {
+        const handler = toNodeHandler(auth.handler) as unknown as (
+          req: express.Request,
+          res: express.Response,
+        ) => Promise<void> | void;
+        return handler;
+      });
+    }
+    return authHandlerPromise;
+  };
+
   app.use(
     "/api/auth",
     createRateLimit({
@@ -41,7 +55,11 @@ export function createApp(): Application {
       max: 60,
       message: "Too many authentication attempts. Please try again later.",
     }),
-    toNodeHandler(auth.handler),
+    (req, res, next) => {
+      void getAuthHandler()
+        .then((handler) => handler(req, res))
+        .catch(next);
+    },
   );
 
   app.use(express.json({ limit: "4mb" }));
