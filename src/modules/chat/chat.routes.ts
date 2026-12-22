@@ -48,7 +48,7 @@ function knowledgeAnswer(message: string): string {
 async function llmAnswer(message: string): Promise<string | null> {
   if (!env.LLM_API_KEY) return null;
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch(env.LLM_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -66,12 +66,27 @@ async function llmAnswer(message: string): Promise<string | null> {
         ],
         max_tokens: 220,
       }),
+      signal: AbortSignal.timeout(15000),
     });
-    const payload = (await response.json()) as {
+
+    const payload = (await response.json().catch(() => null)) as {
       choices?: Array<{ message?: { content?: string } }>;
-    };
-    return payload.choices?.[0]?.message?.content ?? null;
-  } catch {
+      error?: { code?: string; type?: string; message?: string };
+    } | null;
+
+    if (!response.ok) {
+      console.error("Chat LLM request failed", {
+        status: response.status,
+        code: payload?.error?.code,
+        type: payload?.error?.type,
+      });
+      return null;
+    }
+
+    const content = payload?.choices?.[0]?.message?.content?.trim();
+    return content || null;
+  } catch (error) {
+    console.error("Chat LLM request error:", error instanceof Error ? error.message : error);
     return null;
   }
 }

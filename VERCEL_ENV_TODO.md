@@ -21,6 +21,12 @@ IMAGEBB_API_KEY=<configured in Vercel>
 SSLCOMMERZ_STORE_ID=
 SSLCOMMERZ_STORE_PASSWORD=
 SSLCOMMERZ_IS_SANDBOX=true
+# LLM (optional): OpenAI-compatible chat completions endpoint.
+# Gemini: LLM_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+#         LLM_MODEL=gemini-3.1-flash-lite
+# OpenRouter: LLM_API_URL=https://openrouter.ai/api/v1/chat/completions
+#             LLM_MODEL=<a current free/paid model id>
+LLM_API_URL=https://api.openai.com/v1/chat/completions
 LLM_API_KEY=<configured in Vercel, if used>
 LLM_MODEL=gpt-4o-mini
 ADMIN_EMAIL=<configured in Vercel>

@@ -46,6 +46,7 @@ export const env = {
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
   // "stripe" | "sslcommerz" | "auto" (default: prefer stripe when configured, else sslcommerz, else mock)
   PAYMENT_GATEWAY: parsed.data.PAYMENT_GATEWAY,
+  LLM_API_URL: process.env.LLM_API_URL ?? "https://api.openai.com/v1/chat/completions",
   LLM_API_KEY: process.env.LLM_API_KEY ?? "",
   LLM_MODEL: process.env.LLM_MODEL ?? "gpt-4o-mini",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
