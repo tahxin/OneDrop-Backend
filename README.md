@@ -3,11 +3,11 @@
 > **Assignment-10_CAT_0002 · Express + TypeScript backend**
 
 > [!WARNING]
-> The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on Vercel. The code now fails
-> fast with a clear env/config error and `/api/health` reports DB connectivity, but deployment still
-> needs Vercel env + MongoDB Atlas network verification. Payment gateway credentials are also
-> missing (`STRIPE_SECRET_KEY` recommended; funding uses mock fallback until added). **You must
-> personally verify MongoDB Atlas.** See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
+> The live backend `/api/health` responds `200` with `database: connected`. Push and redeploy the
+> latest changes, then re-run the production checks. Payment gateway credentials are still missing
+> (`STRIPE_SECRET_KEY` recommended; SSLCommerz is not working right now; funding uses mock fallback
+> until added). **You must personally verify MongoDB Atlas.** See
+> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 
@@ -28,7 +28,9 @@ messages, ImageBB avatar proxying, Stripe/SSLCommerz funding and a hybrid medica
 - BetterAuth with Mongo adapter, bearer JWT plugin and `jose` verification in Express middleware.
 - Current role/status re-read from MongoDB so blocked users and role changes take effect immediately.
 - Protected donation endpoints with owner/admin/volunteer checks and public request projection that
-  hides requester contact details.
+  hides requester contact details. Any active signed-in user can view request details; pending
+  requests move to `inprogress` only when a donor confirms on the details page, and
+  `PATCH /api/donation-requests/:id/status` rejects pending-status edits.
 - Admin dashboard statistics, request charts, user role/status management, contact inbox and
   editable site content.
 - ImageBB avatar upload proxy, Stripe Checkout (recommended) and SSLCommerz payment initiation/validation with safe mock fallback.

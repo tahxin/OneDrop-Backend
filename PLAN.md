@@ -38,8 +38,11 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 - [x] Define the donation request schema with requester/recipient fields and status.
 - [x] Default status to `pending`.
-- [x] Enforce `pending -> inprogress -> done|canceled` transitions.
+- [x] Enforce `pending -> inprogress -> done|canceled` transitions and reject direct
+      `PATCH /api/donation-requests/:id/status` updates for pending requests (pending requests start
+      only when a donor confirms on the details page).
 - [x] Allow owner/admin editing and deletion.
+- [x] Allow any active signed-in user to view request details.
 - [x] Allow claiming a request and block self-donation.
 - [x] Add optional donor information when status becomes `inprogress`.
 - [x] Hide requester contact fields in public responses.
@@ -87,7 +90,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Add `VERCEL_ENV_TODO.md` for the pending Vercel configuration.
 - [x] Format the assignment brief without changing its text.
 - [x] Run `npm.cmd run build` successfully.
-- [x] Run `npm.cmd test` successfully with 3 passing tests.
+- [x] Run `npm.cmd test` successfully (3 test files, 12 passing tests).
 - [x] Commit atomic changes with descriptive messages.
 
 ## 10. Deployment completion (pending)

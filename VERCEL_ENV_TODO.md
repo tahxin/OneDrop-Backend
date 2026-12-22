@@ -2,12 +2,13 @@
 
 The API repository is <https://github.com/tahxin/OneDrop-Backend>. It is deployed on Vercel.
 
-The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on `/api/health` ? check Vercel logs and confirm required env vars + MongoDB Atlas network access.
+The live backend `/api/health` responds `200` with `database: connected`. Push and redeploy the latest changes, then re-run the checks below.
 
-Vercel env vars are configured, **except**:
+Vercel env vars are configured, **except payment gateway credentials**:
 
-- `SSLCOMMERZ_STORE_ID` — still missing
-- `SSLCOMMERZ_STORE_PASSWORD` — still missing
+- `STRIPE_SECRET_KEY` — recommended (SSLCommerz is not working right now)
+- `SSLCOMMERZ_STORE_ID` — optional / legacy, still missing
+- `SSLCOMMERZ_STORE_PASSWORD` — optional / legacy, still missing
 
 Configured/expected values:
 
@@ -18,6 +19,7 @@ BETTER_AUTH_SECRET=<configured in Vercel>
 BETTER_AUTH_URL=https://onedrop-backend.vercel.app
 FRONTEND_URL=https://onedrop-hazel.vercel.app
 IMAGEBB_API_KEY=<configured in Vercel>
+STRIPE_SECRET_KEY=
 SSLCOMMERZ_STORE_ID=
 SSLCOMMERZ_STORE_PASSWORD=
 SSLCOMMERZ_IS_SANDBOX=true
@@ -33,12 +35,12 @@ ADMIN_EMAIL=<configured in Vercel>
 ADMIN_PASSWORD=<configured in Vercel>
 ```
 
-Until the SSLCommerz store credentials are added, the funding flow should use the sandbox/mock
-fallback.
+Until a real gateway key (`STRIPE_SECRET_KEY`) or the legacy SSLCommerz credentials are added, the
+funding flow uses the safe mock fallback.
 
 Then redeploy and verify:
 
-- [ ] `GET /api/health` succeeds.
+- [x] `GET /api/health` returns `200` with `database: connected` (recheck after redeploying).
 - [ ] The deployed client can log in and restore sessions after reload.
 - [ ] Role/status changes take effect immediately.
 - [ ] Donation, funding, contact, upload, payment and chatbot endpoints work.
