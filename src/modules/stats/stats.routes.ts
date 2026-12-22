@@ -10,6 +10,21 @@ const rangeSchema = z.object({
   range: z.enum(["daily", "weekly", "monthly"]).default("daily"),
 });
 
+statsRouter.get("/me", requireAuth, async (req, res) => {
+  const userId = req.user!.id;
+  const [myRequests, myPending, myDonations, completedDonations] = await Promise.all([
+    requests().countDocuments({ requesterId: userId }),
+    requests().countDocuments({ requesterId: userId, status: "pending" }),
+    requests().countDocuments({ donorId: userId }),
+    requests().countDocuments({ donorId: userId, status: "done" }),
+  ]);
+
+  return res.status(200).json({
+    success: true,
+    data: { myRequests, myPending, myDonations, completedDonations },
+  });
+});
+
 statsRouter.use(requireAuth, requireRole("admin", "volunteer"));
 
 statsRouter.get("/", async (_req, res) => {
