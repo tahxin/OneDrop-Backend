@@ -95,23 +95,11 @@ donationRouter.get(
   },
 );
 
+// The details page is private (any signed-in user may view it) so a donor can
+// inspect a pending request before confirming a donation.
 donationRouter.get("/:id", requireAuth, async (req: Request, res) => {
   const doc = await findById(String(req.params.id));
   if (!doc) return notFound(res);
-
-  const user = req.user!;
-  const canView =
-    user.role === "admin" ||
-    user.role === "volunteer" ||
-    doc.requesterId === user.id ||
-    doc.donorId === user.id;
-  if (!canView) {
-    return res.status(403).json({
-      success: false,
-      message: "You are not allowed to view this donation request",
-    });
-  }
-
   return res.status(200).json({ success: true, data: toDTO(doc) });
 });
 
@@ -155,8 +143,8 @@ donationRouter.patch("/:id/status", requireAuth, async (req, res) => {
   if (!parsed.success) return badRequest(res, "Invalid status");
 
   const next = parsed.data.status;
-  if (doc.status === "pending" && next !== "inprogress") {
-    return badRequest(res, "A pending request can only move to inprogress");
+  if (doc.status === "pending") {
+    return badRequest(res, "A pending request starts when a donor confirms it on the details page");
   }
   if (doc.status === "inprogress" && !["done", "canceled"].includes(next)) {
     return badRequest(res, "An inprogress request can only be done or canceled");
