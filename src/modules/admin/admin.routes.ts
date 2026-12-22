@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 
-import { users, type UserDoc } from "../../config/collections";
+import { userIdFilter, users, type UserDoc } from "../../config/collections";
 import { requireAuth, requireRole } from "../auth/auth.middleware";
 import type { Role } from "../auth/auth.types";
 
@@ -71,7 +71,7 @@ adminRouter.patch("/users/:id/status", async (req, res) => {
   }
 
   const result = await users().findOneAndUpdate(
-    { _id: id },
+    userIdFilter(id),
     { $set: { status: parsed.data.status } },
     { returnDocument: "after" },
   );
@@ -93,7 +93,7 @@ adminRouter.patch("/users/:id/role", async (req, res) => {
   }
 
   const result = await users().findOneAndUpdate(
-    { _id: id },
+    userIdFilter(id),
     { $set: { role: parsed.data.role } },
     { returnDocument: "after" },
   );

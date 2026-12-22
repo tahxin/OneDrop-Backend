@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { users } from "../../config/collections";
+import { userIdFilter, users } from "../../config/collections";
 
 import type { AuthUser } from "./auth.types";
 
@@ -37,7 +37,7 @@ export async function updateProfile(userId: string, input: z.infer<typeof update
   if (input.upazila !== undefined) set.upazila = input.upazila;
 
   const result = await users().findOneAndUpdate(
-    { _id: userId },
+    userIdFilter(userId),
     { $set: set },
     { returnDocument: "after" },
   );

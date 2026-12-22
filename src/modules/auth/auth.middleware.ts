@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 import { env } from "../../config/env";
-import { users } from "../../config/collections";
+import { userIdFilter, users } from "../../config/collections";
 import type { AuthUser, Role } from "./auth.types";
 
 const JWKS = createRemoteJWKSet(new URL(`${env.BETTER_AUTH_URL}/api/auth/jwks`));
@@ -40,7 +40,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return unauthorized(res, "Invalid token payload");
     }
 
-    const userDoc = await users().findOne({ _id: userId });
+    const userDoc = await users().findOne(userIdFilter(userId));
     if (!userDoc) {
       return unauthorized(res, "User no longer exists");
     }

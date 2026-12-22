@@ -1,9 +1,9 @@
-import { type Db, type ObjectId } from "mongodb";
+import { ObjectId, type Db } from "mongodb";
 
 import { db } from "./mongo";
 
 export type UserDoc = {
-  _id: string;
+  _id: string | ObjectId;
   name?: string;
   email?: string;
   image?: string;
@@ -14,6 +14,13 @@ export type UserDoc = {
   role?: string;
   status?: string;
 } & Record<string, unknown>;
+
+export function userIdFilter(id: string): { _id: string | ObjectId } {
+  if (ObjectId.isValid(id) && String(new ObjectId(id)) === id) {
+    return { _id: new ObjectId(id) };
+  }
+  return { _id: id };
+}
 
 export type DonationRequestDoc = {
   _id: ObjectId;
