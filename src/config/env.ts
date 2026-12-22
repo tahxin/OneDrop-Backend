@@ -10,6 +10,10 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(1).optional(),
   BETTER_AUTH_URL: z.string().url().default("http://localhost:5000"),
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
+  PAYMENT_GATEWAY: z.preprocess(
+    (value) => (typeof value === "string" ? value.toLowerCase() : value),
+    z.enum(["auto", "stripe", "sslcommerz"]).default("auto"),
+  ),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -17,6 +21,16 @@ const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error("Invalid environment variables:", parsed.error.flatten().fieldErrors);
   throw new Error("Environment validation failed");
+}
+
+if (parsed.data.NODE_ENV === "production") {
+  const required = ["MONGODB_URI", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "FRONTEND_URL"] as const;
+  const missing = required.filter((key) => !process.env[key]?.trim());
+  if (missing.length) {
+    const message = `Missing required production environment variables: ${missing.join(", ")}`;
+    console.error(message);
+    throw new Error(message);
+  }
 }
 
 export const env = {
@@ -31,7 +45,7 @@ export const env = {
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? "",
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
   // "stripe" | "sslcommerz" | "auto" (default: prefer stripe when configured, else sslcommerz, else mock)
-  PAYMENT_GATEWAY: (process.env.PAYMENT_GATEWAY ?? "auto").toLowerCase(),
+  PAYMENT_GATEWAY: parsed.data.PAYMENT_GATEWAY,
   LLM_API_KEY: process.env.LLM_API_KEY ?? "",
   LLM_MODEL: process.env.LLM_MODEL ?? "gpt-4o-mini",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",

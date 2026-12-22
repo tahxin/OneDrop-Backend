@@ -5,10 +5,17 @@ import { bearer, jwt } from "better-auth/plugins";
 import { env } from "../config/env";
 import { db, mongoClient } from "../config/mongo";
 
+const authSecret =
+  env.BETTER_AUTH_SECRET || (env.NODE_ENV === "production" ? "" : "dev-only-secret-change-me");
+
+if (!authSecret) {
+  throw new Error("BETTER_AUTH_SECRET is required");
+}
+
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   trustedOrigins: [env.FRONTEND_URL],
-  secret: env.BETTER_AUTH_SECRET || "dev-only-secret-change-me",
+  secret: authSecret,
   database: mongodbAdapter(db, { client: mongoClient }),
   advanced: {
     database: {
