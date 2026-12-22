@@ -3,10 +3,11 @@
 > **Assignment-10_CAT_0002 · Express + TypeScript backend**
 
 > [!WARNING]
-> The API is deployed on Vercel and env vars are configured, **except** `SSLCOMMERZ_STORE_ID` and
-> `SSLCOMMERZ_STORE_PASSWORD` (funding uses sandbox/mock fallback until added). **You must still
-> personally verify MongoDB Atlas** and complete production checks. See
-> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
+> The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on Vercel. The code now fails
+> fast with a clear env/config error and `/api/health` reports DB connectivity, but deployment still
+> needs Vercel env + MongoDB Atlas network verification. Payment gateway credentials are also
+> missing (`STRIPE_SECRET_KEY` recommended; funding uses mock fallback until added). **You must
+> personally verify MongoDB Atlas.** See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 

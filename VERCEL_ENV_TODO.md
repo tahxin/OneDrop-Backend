@@ -2,6 +2,8 @@
 
 The API repository is <https://github.com/tahxin/OneDrop-Backend>. It is deployed on Vercel.
 
+The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on `/api/health` ? check Vercel logs and confirm required env vars + MongoDB Atlas network access.
+
 Vercel env vars are configured, **except**:
 
 - `SSLCOMMERZ_STORE_ID` — still missing

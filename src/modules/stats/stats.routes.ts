@@ -55,22 +55,40 @@ statsRouter.get("/requests-chart", async (req, res) => {
     return res.status(400).json({ success: false, message: "Invalid range" });
   }
 
-  const docs = await requests().find({}, { projection: { createdAt: 1 } }).toArray();
-  const counts = new Map<string, number>();
+  const rows = await requests()
+    .aggregate<{ _id: string; count: number }>([
+      { $match: { createdAt: { $type: "date" } } },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+              timezone: "UTC",
+            },
+          },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ])
+    .toArray();
 
-  for (const doc of docs) {
-    const date = new Date(doc.createdAt);
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const day = row._id;
     let label: string;
     if (parsed.data.range === "daily") {
-      label = date.toISOString().slice(0, 10);
+      label = day;
     } else if (parsed.data.range === "weekly") {
+      const date = new Date(`${day}T00:00:00.000Z`);
       const start = new Date(date);
-      start.setDate(start.getDate() - start.getDay());
+      start.setUTCDate(start.getUTCDate() - start.getUTCDay());
       label = `Week ${start.toISOString().slice(0, 10)}`;
     } else {
-      label = date.toISOString().slice(0, 7);
+      label = day.slice(0, 7);
     }
-    counts.set(label, (counts.get(label) ?? 0) + 1);
+    counts.set(label, (counts.get(label) ?? 0) + row.count);
   }
 
   const series = [...counts.entries()]
