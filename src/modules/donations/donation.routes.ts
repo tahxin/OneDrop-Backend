@@ -165,7 +165,15 @@ donationRouter.patch("/:id/status", requireAuth, async (req, res) => {
     return badRequest(res, "This donation request is already closed");
   }
 
-  const updated = await setStatus(String(req.params.id), next);
+  const updated = await setStatus(String(req.params.id), next, {
+    expectedStatus: doc.status as "pending" | "inprogress" | "done" | "canceled",
+  });
+  if (!updated) {
+    return res.status(409).json({
+      success: false,
+      message: "This donation request changed before your update. Please refresh and try again.",
+    });
+  }
   return res.status(200).json({ success: true, data: updated });
 });
 
@@ -179,7 +187,16 @@ donationRouter.post("/:id/donate", requireAuth, async (req, res) => {
     return badRequest(res, "You cannot donate to your own request");
   }
 
-  const updated = await setStatus(String(req.params.id), "inprogress", req.user!);
+  const updated = await setStatus(String(req.params.id), "inprogress", {
+    donor: req.user!,
+    expectedStatus: "pending",
+  });
+  if (!updated) {
+    return res.status(409).json({
+      success: false,
+      message: "This donation request was already taken by another donor.",
+    });
+  }
   return res.status(200).json({ success: true, data: updated });
 });
 

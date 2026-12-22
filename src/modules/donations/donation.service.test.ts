@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { AuthUser } from "../auth/auth.types";
-import { canEditOrDelete, canUpdateStatus, toPublicFromDTO } from "./donation.service";
+import {
+  canEditOrDelete,
+  canUpdateStatus,
+  createRequestSchema,
+  toPublicFromDTO,
+} from "./donation.service";
 import type { DonationRequestDTO } from "./donation.types";
 
 function user(role: AuthUser["role"], id = "user-1"): AuthUser {
@@ -65,5 +70,33 @@ describe("public donation projection", () => {
       time: "10:00",
     });
     expect(JSON.stringify(publicRequest)).not.toContain("secret@example.com");
+  });
+});
+
+describe("createRequestSchema", () => {
+  const valid = {
+    recipientName: "Patient",
+    recipientDistrict: "Dhaka",
+    recipientUpazila: "Savar",
+    hospitalName: "Dhaka Medical College Hospital",
+    fullAddress: "Secretariat Road, Dhaka",
+    bloodGroup: "A+",
+    donationDate: "2099-12-20",
+    donationTime: "10:00",
+    requestMessage: "Urgent blood needed for surgery.",
+  };
+
+  it("accepts a valid request", () => {
+    expect(createRequestSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("rejects invalid date and time formats", () => {
+    expect(createRequestSchema.safeParse({ ...valid, donationDate: "20-12-2099" }).success).toBe(false);
+    expect(createRequestSchema.safeParse({ ...valid, donationTime: "10:00 AM" }).success).toBe(false);
+  });
+
+  it("rejects missing location fields", () => {
+    expect(createRequestSchema.safeParse({ ...valid, recipientDistrict: "" }).success).toBe(false);
+    expect(createRequestSchema.safeParse({ ...valid, recipientUpazila: "" }).success).toBe(false);
   });
 });
