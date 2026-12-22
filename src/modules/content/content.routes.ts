@@ -2,12 +2,7 @@ import { Router } from "express";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 
-import {
-  contacts,
-  siteContents,
-  type ContactDoc,
-  type SiteContentDoc,
-} from "../../config/collections";
+import { contacts, siteContents, type ContactDoc } from "../../config/collections";
 import { requireAuth, requireRole } from "../auth/auth.middleware";
 
 export const contentRouter = Router();
@@ -105,14 +100,38 @@ contentRouter.patch(
       return res.status(404).json({ success: false, message: "Unknown content key" });
     }
 
-    const doc: SiteContentDoc = {
-      _id: new ObjectId(),
-      key,
-      value: parsed.data.value,
-      updatedBy: req.user!.id,
-      updatedAt: new Date(),
+    const { value } = parsed.data;
+    if (key === "featuredItems") {
+      if (!Array.isArray(value) || value.some((item) => typeof item !== "string" || !item.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "Featured items must be a list of non-empty strings",
+        });
+      }
+    } else {
+      if (typeof value !== "string" || !value.trim()) {
+        return res.status(400).json({ success: false, message: "Content value cannot be empty" });
+      }
+      if (value.length > 2000) {
+        return res.status(400).json({ success: false, message: "Content value is too long" });
+      }
+      if (key === "contactEmail" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+        return res.status(400).json({ success: false, message: "Enter a valid contact email" });
+      }
+    }
+
+    const update: Record<string, unknown> = {
+      $set: {
+        value: key === "featuredItems" ? (value as string[]).map((item) => item.trim()) : (value as string).trim(),
+        updatedBy: req.user!.id,
+        updatedAt: new Date(),
+      },
+      $setOnInsert: {
+        _id: new ObjectId(),
+        key,
+      },
     };
-    await siteContents().replaceOne({ key }, doc, { upsert: true });
+    await siteContents().updateOne({ key }, update, { upsert: true });
 
     return res.status(200).json({ success: true, data: parsed.data.value });
   },
