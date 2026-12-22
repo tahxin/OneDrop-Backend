@@ -98,6 +98,20 @@ donationRouter.get(
 donationRouter.get("/:id", requireAuth, async (req: Request, res) => {
   const doc = await findById(String(req.params.id));
   if (!doc) return notFound(res);
+
+  const user = req.user!;
+  const canView =
+    user.role === "admin" ||
+    user.role === "volunteer" ||
+    doc.requesterId === user.id ||
+    doc.donorId === user.id;
+  if (!canView) {
+    return res.status(403).json({
+      success: false,
+      message: "You are not allowed to view this donation request",
+    });
+  }
+
   return res.status(200).json({ success: true, data: toDTO(doc) });
 });
 
@@ -109,6 +123,9 @@ donationRouter.patch("/:id", requireAuth, async (req, res) => {
       success: false,
       message: "You can only edit your own donation requests",
     });
+  }
+  if (["done", "canceled"].includes(doc.status)) {
+    return badRequest(res, "This donation request is already closed");
   }
 
   const parsed = updateRequestSchema.safeParse(req.body);
