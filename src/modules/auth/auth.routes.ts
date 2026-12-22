@@ -21,6 +21,9 @@ authRouter.patch("/me", requireAuth, async (req, res, next) => {
     }
 
     const user = await updateProfile(req.user!.id, parsed.data);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
     return res.status(200).json({ success: true, data: user });
   } catch (error) {
     return next(error);

@@ -35,7 +35,7 @@ export function createApp(): Application {
   // BetterAuth must receive the raw request before express.json().
   app.use("/api/auth", toNodeHandler(auth.handler));
 
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "4mb" }));
   app.use(express.urlencoded({ extended: true }));
 
   app.use("/api/health", healthRouter);
