@@ -8,11 +8,14 @@ import { requireAuth } from "../auth/auth.middleware";
 
 export const fundsRouter = Router();
 
-const initSchema = z.object({ amount: z.number().positive().min(10) });
+const initSchema = z.object({
+  amount: z.number().int().min(10).max(100000),
+});
 const validateSchema = z.object({
   tran_id: z.string().min(1),
   val_id: z.string().optional(),
   session_id: z.string().optional(),
+  mock: z.boolean().optional(),
 });
 
 const ipnSchema = z.object({
@@ -21,13 +24,19 @@ const ipnSchema = z.object({
   status: z.string().optional(),
 });
 
-function toDTO(doc: FundDoc) {
+function toPublicDTO(doc: FundDoc) {
   return {
     id: doc._id.toString(),
     userName: doc.userName,
     amount: doc.amount,
     date: doc.date.toISOString(),
     paymentStatus: doc.paymentStatus,
+  };
+}
+
+function toOwnerDTO(doc: FundDoc) {
+  return {
+    ...toPublicDTO(doc),
     transactionId: doc.transactionId,
   };
 }
@@ -115,8 +124,12 @@ async function verifyStripeSession(sessionId: string, tranId: string): Promise<b
 }
 
 fundsRouter.get("/", async (_req, res) => {
-  const docs = await funds().find({}).sort({ date: -1 }).toArray();
-  return res.status(200).json({ success: true, data: docs.map(toDTO) });
+  const docs = await funds()
+    .find({ paymentStatus: "success" })
+    .sort({ date: -1 })
+    .limit(100)
+    .toArray();
+  return res.status(200).json({ success: true, data: docs.map(toPublicDTO) });
 });
 
 fundsRouter.post("/init", requireAuth, async (req, res) => {
@@ -214,6 +227,7 @@ fundsRouter.post("/init", requireAuth, async (req, res) => {
   };
 
   if (payload.status !== "SUCCESS" || !payload.GatewayPageURL) {
+    await funds().updateOne({ transactionId: tranId }, { $set: { paymentStatus: "failed" } });
     return res.status(502).json({
       success: false,
       message: payload.failedreason ?? "Payment session could not be created",
@@ -234,43 +248,58 @@ fundsRouter.post("/ipn", async (req, res) => {
 
   const existing = await funds().findOne({ transactionId: parsed.data.tran_id });
   if (!existing) return res.status(404).json({ success: false, message: "Transaction not found" });
-
-  const hasSslKeys = Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD);
-  const failedStatus = ["FAILED", "CANCELED", "CANCELLED"].includes(
-    (parsed.data.status ?? "").toUpperCase(),
-  );
-  let valid = !hasSslKeys && !failedStatus;
-
-  if (existing.gateway === "stripe") {
-    // Stripe payments are confirmed via /validate (session retrieval). Webhook signing
-    // would require raw-body handling; treat IPN as a no-op for Stripe.
+  if (existing.paymentStatus === "success") {
     return res.status(200).json({
       success: true,
       data: { transactionId: existing.transactionId, paymentStatus: existing.paymentStatus },
     });
   }
 
+  const hasSslKeys = Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD);
+  const failedStatus = ["FAILED", "CANCELED", "CANCELLED"].includes(
+    (parsed.data.status ?? "").toUpperCase(),
+  );
+
+  if (existing.gateway === "stripe") {
+    // Stripe payments are confirmed via /validate (session retrieval).
+    // A real webhook would require raw-body signature verification.
+    return res.status(200).json({
+      success: true,
+      data: { transactionId: existing.transactionId, paymentStatus: existing.paymentStatus },
+    });
+  }
+
+  if (existing.gateway !== "sslcommerz") {
+    return res.status(400).json({ success: false, message: "Unsupported payment verification" });
+  }
+
+  let valid = false;
   if (hasSslKeys && parsed.data.val_id) {
     const base = env.SSLCOMMERZ_IS_SANDBOX
       ? "https://sandbox.sslcommerz.com"
       : "https://securepay.sslcommerz.com";
     const url = `${base}/validator/api/validationserverAPI.php?val_id=${encodeURIComponent(parsed.data.val_id)}&store_id=${env.SSLCOMMERZ_STORE_ID}&store_passwd=${env.SSLCOMMERZ_STORE_PASSWORD}&format=json`;
     const response = await fetch(url);
-    const payload = (await response.json()) as { status?: string };
-    valid = payload.status === "VALID" || payload.status === "VALIDATED";
+    const payload = (await response.json()) as { status?: string; tran_id?: string };
+    valid =
+      (payload.status === "VALID" || payload.status === "VALIDATED") &&
+      payload.tran_id === parsed.data.tran_id;
+  } else if (failedStatus) {
+    valid = false;
+  } else {
+    return res.status(400).json({ success: false, message: "Cannot verify this payment" });
   }
 
   const result = await funds().findOneAndUpdate(
-    { transactionId: parsed.data.tran_id },
+    { transactionId: parsed.data.tran_id, paymentStatus: "pending" },
     { $set: { paymentStatus: valid ? "success" : "failed" } },
     { returnDocument: "after" },
   );
-  const doc = (result as { value?: FundDoc | null })?.value ?? result;
-  if (!doc) return res.status(404).json({ success: false, message: "Transaction not found" });
+  const doc = (result as { value?: FundDoc | null })?.value ?? result ?? existing;
 
   return res.status(200).json({
     success: true,
-    data: { transactionId: doc.transactionId, paymentStatus: doc.paymentStatus },
+    data: { transactionId: (doc as FundDoc).transactionId, paymentStatus: (doc as FundDoc).paymentStatus },
   });
 });
 
@@ -282,6 +311,21 @@ fundsRouter.post("/validate", async (req, res) => {
 
   const existing = await funds().findOne({ transactionId: parsed.data.tran_id });
   if (!existing) return res.status(404).json({ success: false, message: "Transaction not found" });
+
+  if (existing.paymentStatus === "success") {
+    return res.status(200).json({
+      success: true,
+      data: toOwnerDTO(existing),
+      message: "Payment already confirmed",
+    });
+  }
+  if (existing.paymentStatus !== "pending") {
+    return res.status(409).json({
+      success: false,
+      data: toOwnerDTO(existing),
+      message: "Payment cannot be re-verified",
+    });
+  }
 
   let valid = false;
 
@@ -295,23 +339,29 @@ fundsRouter.post("/validate", async (req, res) => {
     valid = await verifyStripeSession(parsed.data.session_id, parsed.data.tran_id);
   } else if (existing.gateway === "sslcommerz") {
     const hasSslKeys = Boolean(env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD);
-    valid = !hasSslKeys;
     if (hasSslKeys && parsed.data.val_id) {
       const base = env.SSLCOMMERZ_IS_SANDBOX
         ? "https://sandbox.sslcommerz.com"
         : "https://securepay.sslcommerz.com";
       const url = `${base}/validator/api/validationserverAPI.php?val_id=${encodeURIComponent(parsed.data.val_id)}&store_id=${env.SSLCOMMERZ_STORE_ID}&store_passwd=${env.SSLCOMMERZ_STORE_PASSWORD}&format=json`;
       const response = await fetch(url);
-      const payload = (await response.json()) as { status?: string };
-      valid = payload.status === "VALID" || payload.status === "VALIDATED";
+      const payload = (await response.json()) as { status?: string; tran_id?: string };
+      valid =
+        (payload.status === "VALID" || payload.status === "VALIDATED") &&
+        payload.tran_id === parsed.data.tran_id;
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot verify SSLCommerz payment without a valid gateway response",
+      });
     }
   } else {
-    // mock gateway (no real keys configured)
-    valid = true;
+    // Mock gateway is a development fallback. Only confirm pending mock records.
+    valid = existing.gateway === "mock";
   }
 
   const result = await funds().findOneAndUpdate(
-    { transactionId: parsed.data.tran_id },
+    { transactionId: parsed.data.tran_id, paymentStatus: "pending" },
     { $set: { paymentStatus: valid ? "success" : "failed" } },
     { returnDocument: "after" },
   );
@@ -320,8 +370,7 @@ fundsRouter.post("/validate", async (req, res) => {
 
   return res.status(200).json({
     success: valid,
-    data: toDTO(doc as FundDoc),
+    data: toOwnerDTO(doc as FundDoc),
     message: valid ? "Payment confirmed" : "Payment could not be verified",
   });
 });
-
