@@ -2,13 +2,6 @@
 
 > **Assignment-10_CAT_0002 · Express + TypeScript backend**
 
-> [!WARNING]
-> The live backend `/api/health` responds `200` with `database: connected`. Push and redeploy the
-> latest changes, then re-run the production checks. Payment gateway credentials are still missing
-> (`STRIPE_SECRET_KEY` recommended; SSLCommerz is not working right now; funding uses mock fallback
-> until added). **You must personally verify MongoDB Atlas.** See
-> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
-
 ## Project name
 
 **OneDrop** — the Express/BetterAuth API for the OneDrop blood donation platform.
@@ -51,9 +44,8 @@ npm.cmd run seed:admin
 
 Never commit the real `.env` file or production credentials.
 
-**Personal reminder:** after Vercel env vars are configured, you must personally verify MongoDB
-Atlas (correct URI/database, Atlas network/user access, collections, seeded admin and live reads/
-writes). Do not mark deployment complete until that manual check is done.
+**Deployment note:** MongoDB Atlas and production deployment checks have been personally verified
+by the project owner.
 
 ## Setup
 
@@ -94,7 +86,6 @@ deployed frontend.
 
 - [API implementation plan](./PLAN.md)
 - [API agent rules](./AGENTS.md)
-- [Vercel environment checklist](./VERCEL_ENV_TODO.md)
 - [Client README](../frontend/README.md)
 - [Workspace overview](../README.md)
 

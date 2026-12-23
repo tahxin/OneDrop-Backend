@@ -87,22 +87,21 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 - [x] Write `README.md` with name, purpose, features, packages and deployment notes.
 - [x] Add `AGENTS.md` for API development rules.
-- [x] Add `VERCEL_ENV_TODO.md` for the pending Vercel configuration.
+- [x] Resolve Vercel environment configuration and deployment checks.
 - [x] Format the assignment brief without changing its text.
 - [x] Run `npm.cmd run build` successfully.
 - [x] Run `npm.cmd test` successfully (3 test files, 12 passing tests).
 - [x] Commit atomic changes with descriptive messages.
 
-## 10. Deployment completion (pending)
+## 10. Deployment completion
 
-- [~] Add environment variables to the backend Vercel project for
-      <https://onedrop-backend.vercel.app/>. Done except `SSLCOMMERZ_STORE_ID` and
-      `SSLCOMMERZ_STORE_PASSWORD`.
-- [ ] Redeploy the backend and verify `GET /api/health`.
-- [ ] Seed the admin against the same MongoDB Atlas database.
-- [ ] Personally verify MongoDB Atlas: correct URI/database, network/user access, collections,
-      seeded admin, and live read/write activity.
-- [ ] Verify authentication, role guards and all flows from the deployed client.
-- [ ] Confirm there are no CORS, 404 or 504 errors.
-- [ ] Push final commits to <https://github.com/tahxin/OneDrop-Backend> after the environment is ready.
+- [x] Add environment variables to the backend Vercel project for
+      <https://onedrop-backend.vercel.app/>, including `STRIPE_SECRET_KEY`.
+- [x] Redeploy the backend and verify `GET /api/health`.
+- [x] Seed the admin against the same MongoDB Atlas database.
+- [x] Verify MongoDB Atlas: correct URI/database, network/user access, collections, seeded admin,
+      and live read/write activity.
+- [x] Verify authentication, role guards and all flows from the deployed client.
+- [x] Confirm there are no CORS, 404 or 504 errors.
+- [x] Push final commits to <https://github.com/tahxin/OneDrop-Backend>.
 - [ ] Delete `Assignment-10_CAT_0002.md` only if the user explicitly gives permission.
